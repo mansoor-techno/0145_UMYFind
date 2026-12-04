@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Magnifying glass over a location pin: "find on campus" -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48,30C38.06,30 30,38.06 30,48C30,57.94 38.06,66 48,66C51.9,66 55.5,64.76 58.44,62.66L71.9,76.1L76.1,71.9L62.66,58.44C64.76,55.5 66,51.9 66,48C66,38.06 57.94,30 48,30ZM48,36C54.63,36 60,41.37 60,48C60,54.63 54.63,60 48,60C41.37,60 36,54.63 36,48C36,41.37 41.37,36 48,36Z" />
+    <path
+        android:fillColor="#FFFFC857"
+        android:pathData="M48,39C44.13,39 41,42.13 41,46C41,51.25 48,57 48,57C48,57 55,51.25 55,46C55,42.13 51.87,39 48,39ZM48,48.5C46.62,48.5 45.5,47.38 45.5,46C45.5,44.62 46.62,43.5 48,43.5C49.38,43.5 50.5,44.62 50.5,46C50.5,47.38 49.38,48.5 48,48.5Z" />
+</vector>
