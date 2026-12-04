@@ -1,0 +1,23 @@
+# ---------- Backend ----------
+backend/node_modules/
+backend/.env
+backend/uploads/*
+!backend/uploads/.gitkeep
+npm-debug.log*
+
+# ---------- Android ----------
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
+android/captures/
+*.iml
+*.apk
+*.aab
+
+# ---------- OS / editors ----------
+.DS_Store
+Thumbs.db
+.vscode/
