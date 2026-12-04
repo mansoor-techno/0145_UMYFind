@@ -1,0 +1,38 @@
+package id.ac.umy.umyfind.data.remote
+
+import id.ac.umy.umyfind.data.remote.dto.ApiResponse
+import id.ac.umy.umyfind.data.remote.dto.AuthData
+import id.ac.umy.umyfind.data.remote.dto.CategoriesData
+import id.ac.umy.umyfind.data.remote.dto.LoginRequest
+import id.ac.umy.umyfind.data.remote.dto.RefreshRequest
+import id.ac.umy.umyfind.data.remote.dto.RegisterRequest
+import id.ac.umy.umyfind.data.remote.dto.UserData
+import retrofit2.Call
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Query
+
+// Retrofit description of the REST endpoints (SRS 4.4).
+interface ApiService {
+
+    @POST("auth/register")
+    suspend fun register(@Body body: RegisterRequest): Response<ApiResponse<UserData>>
+
+    @POST("auth/login")
+    suspend fun login(@Body body: LoginRequest): Response<ApiResponse<AuthData>>
+
+    // Blocking call on purpose: it is used inside the OkHttp Authenticator.
+    @POST("auth/refresh")
+    fun refresh(@Body body: RefreshRequest): Call<ApiResponse<AuthData>>
+
+    @POST("auth/logout")
+    suspend fun logout(@Body body: RefreshRequest): Response<ApiResponse<Any>>
+
+    @GET("auth/me")
+    suspend fun me(): Response<ApiResponse<UserData>>
+
+    @GET("categories")
+    suspend fun getCategories(@Query("q") query: String? = null): Response<ApiResponse<CategoriesData>>
+}
