@@ -3,6 +3,7 @@ package id.ac.umy.umyfind.data.remote
 import id.ac.umy.umyfind.data.remote.dto.ApiResponse
 import id.ac.umy.umyfind.data.remote.dto.AuthData
 import id.ac.umy.umyfind.data.remote.dto.CategoriesData
+import id.ac.umy.umyfind.data.remote.dto.EmptyResponse
 import id.ac.umy.umyfind.data.remote.dto.LoginRequest
 import id.ac.umy.umyfind.data.remote.dto.RefreshRequest
 import id.ac.umy.umyfind.data.remote.dto.RegisterRequest
@@ -17,6 +18,8 @@ import retrofit2.http.Query
 // Retrofit description of the REST endpoints (SRS 4.4).
 interface ApiService {
 
+    // ---------- Auth (SRS 3.1) ----------
+
     @POST("auth/register")
     suspend fun register(@Body body: RegisterRequest): Response<ApiResponse<UserData>>
 
@@ -28,10 +31,12 @@ interface ApiService {
     fun refresh(@Body body: RefreshRequest): Call<ApiResponse<AuthData>>
 
     @POST("auth/logout")
-    suspend fun logout(@Body body: RefreshRequest): Response<ApiResponse<Any>>
+    suspend fun logout(@Body body: RefreshRequest): Response<EmptyResponse>
 
     @GET("auth/me")
     suspend fun me(): Response<ApiResponse<UserData>>
+
+    // ---------- Categories (SRS 3.5) ----------
 
     @GET("categories")
     suspend fun getCategories(@Query("q") query: String? = null): Response<ApiResponse<CategoriesData>>

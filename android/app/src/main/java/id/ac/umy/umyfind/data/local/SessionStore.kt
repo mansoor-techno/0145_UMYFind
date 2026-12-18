@@ -6,12 +6,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.google.gson.Gson
 import id.ac.umy.umyfind.data.model.User
+import id.ac.umy.umyfind.data.remote.AppJson
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session")
 
@@ -25,7 +27,7 @@ data class Session(
  * Keeps the logged-in session in Preferences DataStore (AUTH-6).
  * Room is not used anywhere in the app (Guideline D.8).
  */
-class SessionStore(private val context: Context, private val gson: Gson) {
+class SessionStore(private val context: Context) {
 
     private object Keys {
         val ACCESS = stringPreferencesKey("access_token")
@@ -41,7 +43,7 @@ class SessionStore(private val context: Context, private val gson: Gson) {
         if (access == null || refresh == null || userJson == null) {
             null
         } else {
-            runCatching { gson.fromJson(userJson, User::class.java) }
+            runCatching { AppJson.decodeFromString<User>(userJson) }
                 .getOrNull()
                 ?.let { Session(access, refresh, it) }
         }
@@ -56,7 +58,7 @@ class SessionStore(private val context: Context, private val gson: Gson) {
         context.sessionDataStore.edit { prefs ->
             prefs[Keys.ACCESS] = accessToken
             prefs[Keys.REFRESH] = refreshToken
-            prefs[Keys.USER] = gson.toJson(user)
+            prefs[Keys.USER] = AppJson.encodeToString(user)
         }
     }
 
