@@ -1,7 +1,8 @@
 package id.ac.umy.umyfind.data.remote
 
-import com.google.gson.Gson
 import id.ac.umy.umyfind.data.remote.dto.ApiResponse
+import id.ac.umy.umyfind.data.remote.dto.EmptyResponse
+import kotlinx.serialization.decodeFromString
 import retrofit2.Response
 import java.io.IOException
 
@@ -14,8 +15,6 @@ class ApiException(
     val code: Int = 0,
     val fieldErrors: Map<String, String> = emptyMap(),
 ) : Exception(message)
-
-private val errorGson = Gson()
 
 /**
  * Runs one API request and turns the result into a Kotlin [Result]:
@@ -30,7 +29,7 @@ suspend fun <T> apiCall(request: suspend () -> Response<ApiResponse<T>>): Result
             Result.success(body.data as T)
         } else {
             val error = response.errorBody()?.string()?.let {
-                runCatching { errorGson.fromJson(it, ApiResponse::class.java) }.getOrNull()
+                runCatching { AppJson.decodeFromString<EmptyResponse>(it) }.getOrNull()
             }
             Result.failure(
                 ApiException(

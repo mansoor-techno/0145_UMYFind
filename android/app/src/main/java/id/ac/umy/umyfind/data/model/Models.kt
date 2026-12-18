@@ -2,12 +2,15 @@ package id.ac.umy.umyfind.data.model
 
 import id.ac.umy.umyfind.data.remote.dto.CategoryDto
 import id.ac.umy.umyfind.data.remote.dto.UserDto
+import kotlinx.serialization.Serializable
 
 // App models used by ViewModels and screens. They are built from the DTOs
 // so the UI does not depend on the exact JSON shape.
 
 enum class Role { STUDENT, ADMIN }
 
+/** Saved in DataStore as JSON with kotlinx.serialization, so it is @Serializable. */
+@Serializable
 data class User(
     val id: Int,
     val fullName: String,

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.ac.umy.umyfind.data.model.User
 import id.ac.umy.umyfind.data.repository.AuthRepository
-import id.ac.umy.umyfind.di.appViewModelFactory
+import id.ac.umy.umyfind.ui.appViewModelFactory
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map

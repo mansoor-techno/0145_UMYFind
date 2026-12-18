@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.ac.umy.umyfind.data.model.Category
 import id.ac.umy.umyfind.data.repository.CategoryRepository
-import id.ac.umy.umyfind.di.appViewModelFactory
+import id.ac.umy.umyfind.ui.appViewModelFactory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

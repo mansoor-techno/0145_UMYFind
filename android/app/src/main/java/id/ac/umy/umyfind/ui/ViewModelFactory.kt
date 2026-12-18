@@ -1,4 +1,4 @@
-package id.ac.umy.umyfind.di
+package id.ac.umy.umyfind.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import id.ac.umy.umyfind.UMYFindApp
+import id.ac.umy.umyfind.data.AppContainer
 
 /**
  * Creates a ViewModel factory that can reach the [AppContainer].
