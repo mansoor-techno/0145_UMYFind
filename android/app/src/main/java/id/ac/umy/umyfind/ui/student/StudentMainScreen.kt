@@ -1,6 +1,5 @@
 package id.ac.umy.umyfind.ui.student
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Bookmark
@@ -8,14 +7,18 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.navigation.compose.composable
 import id.ac.umy.umyfind.navigation.Routes
+import id.ac.umy.umyfind.navigation.reportScreens
 import id.ac.umy.umyfind.ui.components.BottomTab
-import id.ac.umy.umyfind.ui.components.ComingSoonView
 import id.ac.umy.umyfind.ui.components.MainScaffold
-import id.ac.umy.umyfind.ui.components.TabScaffold
+import id.ac.umy.umyfind.ui.components.navigateToTab
 import id.ac.umy.umyfind.ui.profile.ProfileScreen
+import id.ac.umy.umyfind.ui.reports.HomeFeedScreen
+import id.ac.umy.umyfind.ui.reports.MyReportsScreen
+import id.ac.umy.umyfind.ui.reports.ReportFormScreen
+import id.ac.umy.umyfind.ui.reports.SearchScreen
+import id.ac.umy.umyfind.ui.saved.SavedItemsScreen
 
 private val studentTabs = listOf(
     BottomTab(Routes.Student.HOME, "Home", Icons.Filled.Home),
@@ -25,20 +28,39 @@ private val studentTabs = listOf(
     BottomTab(Routes.Student.PROFILE, "Profile", Icons.Filled.Person),
 )
 
-/** Student navigation graph (AUTHZ-2): Home, Search, Report, Saved, Profile. */
+/** Student navigation graph (AUTHZ-2): Home, Search, Report, Saved, Profile plus inner screens. */
 @Composable
 fun StudentMainScreen() {
-    MainScaffold(tabs = studentTabs, startRoute = Routes.Student.HOME) {
-        composable(Routes.Student.HOME) { StudentHomeScreen() }
+    MainScaffold(tabs = studentTabs, startRoute = Routes.Student.HOME) { nav ->
+        composable(Routes.Student.HOME) {
+            HomeFeedScreen(
+                onReportClick = { nav.navigate(Routes.reportDetail(it.id)) },
+                onNewReport = { nav.navigateToTab(Routes.Student.REPORT) },
+            )
+        }
         composable(Routes.Student.SEARCH) {
-            TabScaffold("Search") { ComingSoonView("Search and filter reports", phase = 2, modifier = Modifier.padding(it)) }
+            SearchScreen(title = "Search", onReportClick = { nav.navigate(Routes.reportDetail(it.id)) })
         }
         composable(Routes.Student.REPORT) {
-            TabScaffold("Report an item") { ComingSoonView("Report a lost or found item", phase = 2, modifier = Modifier.padding(it)) }
+            ReportFormScreen(
+                // Open the new report; Back from there returns to Home.
+                onSaved = { id -> nav.navigate(Routes.reportDetail(id)) { popUpTo(Routes.Student.HOME) } },
+                onLeave = { nav.navigateToTab(Routes.Student.HOME) },
+                showBackArrow = false,
+            )
         }
         composable(Routes.Student.SAVED) {
-            TabScaffold("Saved items") { ComingSoonView("Saved items", phase = 2, modifier = Modifier.padding(it)) }
+            SavedItemsScreen(onItemClick = { id -> nav.navigate(Routes.reportDetail(id)) })
         }
-        composable(Routes.Student.PROFILE) { ProfileScreen() }
+        composable(Routes.Student.PROFILE) {
+            ProfileScreen(onMyReports = { nav.navigate(Routes.MY_REPORTS) })
+        }
+        composable(Routes.MY_REPORTS) {
+            MyReportsScreen(
+                onBack = { nav.popBackStack() },
+                onReportClick = { nav.navigate(Routes.reportDetail(it.id)) },
+            )
+        }
+        reportScreens(nav)
     }
 }

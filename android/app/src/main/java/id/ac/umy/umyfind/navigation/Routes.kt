@@ -33,6 +33,18 @@ object Routes {
         const val USERS = "admin/users"
     }
 
+    // Inner screens shared by the student and admin graphs (no bottom bar)
+    const val REPORT_DETAIL = "report/{id}"
+    const val REPORT_EDIT = "report/{id}/edit"
+    const val MY_REPORTS = "my-reports"
+    const val CATEGORY_FORM = "category/{id}"
+
+    fun reportDetail(id: Int) = "report/$id"
+    fun reportEdit(id: Int) = "report/$id/edit"
+
+    /** 0 = new category */
+    fun categoryForm(id: Int) = "category/$id"
+
     /** Key used to pass a one-time message back to the Login screen. */
     const val KEY_LOGIN_MESSAGE = "login_message"
 }

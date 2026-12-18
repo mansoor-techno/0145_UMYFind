@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -23,12 +24,13 @@ data class BottomTab(val route: String, val label: String, val icon: ImageVector
 /**
  * Screen with a bottom navigation bar (SRS 4.1). The tabs are routes of a
  * nested Navigation Compose NavHost (Guideline D.3), so each tab keeps its own state.
+ * Inner screens (report detail, forms) hide the bar and show a back arrow instead.
  */
 @Composable
 fun MainScaffold(
     tabs: List<BottomTab>,
     startRoute: String,
-    builder: NavGraphBuilder.() -> Unit,
+    builder: NavGraphBuilder.(NavHostController) -> Unit,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -38,18 +40,13 @@ fun MainScaffold(
         // Each tab screen draws its own top bar, which handles the status bar inset.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar {
+            val onTab = tabs.any { tab -> currentDestination?.hierarchy?.any { it.route == tab.route } == true }
+            if (onTab) NavigationBar {
                 tabs.forEach { tab ->
                     val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                     NavigationBarItem(
                         selected = selected,
-                        onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navController.navigateToTab(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = null) },
                         label = { Text(tab.label) },
                     )
@@ -61,7 +58,17 @@ fun MainScaffold(
             navController = navController,
             startDestination = startRoute,
             modifier = Modifier.padding(padding),
-            builder = builder,
-        )
+        ) {
+            builder(navController)
+        }
+    }
+}
+
+/** Opens a bottom tab the same way the bottom bar does, keeping each tab's state. */
+fun NavHostController.navigateToTab(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }

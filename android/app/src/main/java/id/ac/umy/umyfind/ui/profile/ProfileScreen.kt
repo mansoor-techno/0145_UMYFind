@@ -18,7 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +42,10 @@ import id.ac.umy.umyfind.ui.components.ConfirmDialog
 import id.ac.umy.umyfind.ui.components.TabScaffold
 
 @Composable
-fun ProfileScreen(viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)) {
+fun ProfileScreen(
+    onMyReports: (() -> Unit)? = null,
+    viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
+) {
     val user by viewModel.user.collectAsStateWithLifecycle()
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
 
@@ -79,6 +84,13 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel(factory = ProfileViewM
                     user?.nim?.let { InfoRow(Icons.Filled.Badge, "NIM", it) }
                     InfoRow(Icons.Filled.Email, "Email", user?.email.orEmpty())
                     InfoRow(Icons.Filled.Phone, "Phone", user?.phone ?: "Not set")
+                }
+            }
+            if (onMyReports != null) {
+                Button(onClick = onMyReports, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Inventory2, contentDescription = null)
+                    Spacer(Modifier.size(8.dp))
+                    Text("My reports")
                 }
             }
             Text(
