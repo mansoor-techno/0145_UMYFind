@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.ac.umy.umyfind.data.model.Category
 import id.ac.umy.umyfind.data.repository.CategoryRepository
-import id.ac.umy.umyfind.di.appViewModelFactory
+import id.ac.umy.umyfind.ui.appViewModelFactory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,17 +20,13 @@ data class CategoriesUiState(
     val errorMessage: String? = null,
 )
 
-/** Loads categories from the API and searches them by name (CAT-2, CAT-5). */
+/** Loads categories from the API and searches them by name (CAT-2, CAT-5). The screen calls [load]. */
 class CategoriesViewModel(private val repository: CategoryRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CategoriesUiState())
     val uiState: StateFlow<CategoriesUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
-
-    init {
-        load()
-    }
 
     fun load() {
         searchJob?.cancel()

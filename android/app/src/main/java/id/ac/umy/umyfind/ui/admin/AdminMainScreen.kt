@@ -29,12 +29,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.composable
 import id.ac.umy.umyfind.navigation.Routes
+import id.ac.umy.umyfind.navigation.reportScreens
 import id.ac.umy.umyfind.ui.components.BottomTab
 import id.ac.umy.umyfind.ui.components.ComingSoonView
 import id.ac.umy.umyfind.ui.components.ConfirmDialog
 import id.ac.umy.umyfind.ui.components.MainScaffold
 import id.ac.umy.umyfind.ui.components.TabScaffold
 import id.ac.umy.umyfind.ui.profile.ProfileViewModel
+import id.ac.umy.umyfind.ui.reports.SearchScreen
 
 private val adminTabs = listOf(
     BottomTab(Routes.Admin.DASHBOARD, "Dashboard", Icons.Filled.Dashboard),
@@ -47,24 +49,30 @@ private val adminTabs = listOf(
 /** Admin navigation graph (AUTHZ-2, AUTHZ-3): students never see these screens. */
 @Composable
 fun AdminMainScreen() {
-    MainScaffold(tabs = adminTabs, startRoute = Routes.Admin.DASHBOARD) {
+    MainScaffold(tabs = adminTabs, startRoute = Routes.Admin.DASHBOARD) { nav ->
         composable(Routes.Admin.DASHBOARD) { AdminDashboardScreen() }
+        // DSH-3: search, filter, edit and delete any report (CLOSED ones included)
         composable(Routes.Admin.REPORTS) {
-            TabScaffold("Manage reports") {
-                ComingSoonView("Manage all reports", phase = 2, modifier = Modifier.padding(it))
-            }
+            SearchScreen(title = "Manage reports", onReportClick = { nav.navigate(Routes.reportDetail(it.id)) })
         }
         composable(Routes.Admin.CLAIMS) {
             TabScaffold("Review claims") {
                 ComingSoonView("Review ownership claims", phase = 3, modifier = Modifier.padding(it))
             }
         }
-        composable(Routes.Admin.CATEGORIES) { AdminCategoriesScreen() }
+        composable(Routes.Admin.CATEGORIES) {
+            AdminCategoriesScreen(
+                onAdd = { nav.navigate(Routes.categoryForm(0)) },
+                onEdit = { id -> nav.navigate(Routes.categoryForm(id)) },
+            )
+        }
         composable(Routes.Admin.USERS) {
             TabScaffold("Manage users") {
                 ComingSoonView("Manage students", phase = 3, modifier = Modifier.padding(it))
             }
         }
+        composable(Routes.CATEGORY_FORM) { CategoryFormScreen(onDone = { nav.popBackStack() }) }
+        reportScreens(nav)
     }
 }
 

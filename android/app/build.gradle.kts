@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -65,10 +66,14 @@ dependencies {
     // Token storage (AUTH-6). No Room (D.8).
     implementation(libs.androidx.datastore.preferences)
 
-    // REST API + JSON (D.7)
+    // REST API + JSON with kotlinx.serialization (D.7, SRS 4.3)
     implementation(libs.retrofit)
-    implementation(libs.retrofit.converter.gson)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp.logging)
+
+    // Loads report photos from the API (REP-6, REP-7)
+    implementation(libs.coil.compose)
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)

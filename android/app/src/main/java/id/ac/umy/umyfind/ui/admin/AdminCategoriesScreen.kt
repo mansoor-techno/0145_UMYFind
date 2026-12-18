@@ -8,10 +8,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -26,14 +32,27 @@ import id.ac.umy.umyfind.ui.components.LoadingView
 import id.ac.umy.umyfind.ui.components.TabScaffold
 
 /**
- * Admin Categories tab. Phase 1: list and search (CAT-2, CAT-5).
- * Create, edit and delete with the custom field editor are added in Phase 2.
+ * Admin Categories tab: list and search (CAT-2, CAT-5), "+" to create (CAT-1),
+ * tap a category to edit or delete it (CAT-3, CAT-4).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AdminCategoriesScreen(viewModel: CategoriesViewModel = viewModel(factory = CategoriesViewModel.Factory)) {
+fun AdminCategoriesScreen(
+    onAdd: () -> Unit,
+    onEdit: (categoryId: Int) -> Unit,
+    viewModel: CategoriesViewModel = viewModel(factory = CategoriesViewModel.Factory),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    TabScaffold(title = "Categories") { padding ->
+    // Load again when coming back from the category form.
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    TabScaffold(
+        title = "Categories",
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAdd) { Icon(Icons.Filled.Add, contentDescription = "New category") }
+        },
+    ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             AppTextField(
                 value = state.query,
@@ -46,18 +65,26 @@ fun AdminCategoriesScreen(viewModel: CategoriesViewModel = viewModel(factory = C
                 state.isLoading && state.categories.isEmpty() -> LoadingView()
                 state.errorMessage != null -> ErrorView(state.errorMessage!!, onRetry = viewModel::load)
                 state.categories.isEmpty() -> EmptyView("No categories found", "Try a different name.")
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                // SRS 4.1: pull down to refresh
+                else -> PullToRefreshBox(
+                    isRefreshing = state.isLoading,
+                    onRefresh = viewModel::load,
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    item {
-                        Text(
-                            "${state.categories.size} categories",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        item {
+                            Text(
+                                "${state.categories.size} categories",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        items(state.categories, key = { it.id }) { CategoryCard(it, onClick = { onEdit(it.id) }) }
                     }
-                    items(state.categories, key = { it.id }) { CategoryCard(it) }
                 }
             }
         }
