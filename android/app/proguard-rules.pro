@@ -1,3 +1,5 @@
-# Keep the JSON model classes so Gson can read and write them.
--keep class id.ac.umy.umyfind.data.remote.dto.** { *; }
--keep class id.ac.umy.umyfind.data.model.** { *; }
+# kotlinx.serialization: keep the generated serializers of our JSON classes.
+-keepclassmembers @kotlinx.serialization.Serializable class id.ac.umy.umyfind.** {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
