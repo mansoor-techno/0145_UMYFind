@@ -86,3 +86,75 @@ data class CategoryDto(
 data class CategoriesData(
     val categories: List<CategoryDto>,
 )
+
+@Serializable
+data class CategoryData(
+    val category: CategoryDto,
+)
+
+/** Body for creating or editing a category (CAT-1, CAT-3). */
+@Serializable
+data class CategoryRequest(
+    val name: String,
+    val icon: String,
+    val customFields: List<CustomFieldRequest>,
+)
+
+@Serializable
+data class CustomFieldRequest(
+    val label: String,
+    val type: String,
+    val required: Boolean,
+)
+
+// ---------- Item reports ----------
+
+@Serializable
+data class ReportCategoryDto(
+    val id: Int,
+    val name: String,
+    val icon: String,
+    val customFields: List<CustomFieldDto> = emptyList(),
+)
+
+@Serializable
+data class ReporterDto(
+    val id: Int,
+    val fullName: String,
+    val phone: String? = null,
+)
+
+@Serializable
+data class ReportDto(
+    val id: Int,
+    val type: String,
+    val title: String,
+    val description: String? = null,
+    val location: String,
+    val eventDate: String,
+    val storageLocation: String? = null,
+    val photoUrl: String? = null,
+    val attributes: Map<String, String> = emptyMap(),
+    val showContact: Boolean = false,
+    val status: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val category: ReportCategoryDto,
+    val reporter: ReporterDto,
+    val claimCount: Int = 0,
+    val approvedClaimCount: Int = 0,
+    val isOwner: Boolean = false,
+)
+
+@Serializable
+data class ReportsPageData(
+    val reports: List<ReportDto>,
+    val page: Int,
+    val total: Int,
+    val hasMore: Boolean,
+)
+
+@Serializable
+data class ReportData(
+    val report: ReportDto,
+)
