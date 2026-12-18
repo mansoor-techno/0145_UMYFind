@@ -1,6 +1,7 @@
 package id.ac.umy.umyfind.ui.categories
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +25,9 @@ import id.ac.umy.umyfind.ui.components.categoryIcon
 
 /** One category row: icon, name, its dynamic fields and how many reports use it. */
 @Composable
-fun CategoryCard(category: Category, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+fun CategoryCard(category: Category, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val clickable = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    Card(modifier = modifier.fillMaxWidth().then(clickable)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
@@ -42,9 +44,14 @@ fun CategoryCard(category: Category, modifier: Modifier = Modifier) {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(category.name, style = MaterialTheme.typography.titleMedium)
+                // CAT-2: name, icon, field count and number of reports
+                val count = category.customFields.size
                 Text(
-                    if (category.customFields.isEmpty()) "No extra fields"
-                    else "Fields: " + category.customFields.joinToString { it.label },
+                    when (count) {
+                        0 -> "No extra fields"
+                        1 -> "1 field: ${category.customFields.first().label}"
+                        else -> "$count fields: " + category.customFields.joinToString { it.label }
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
