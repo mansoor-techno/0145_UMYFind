@@ -72,6 +72,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp.logging)
 
+    // Loads report photos from the API (REP-6, REP-7)
+    implementation(libs.coil.compose)
+
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)
 }
