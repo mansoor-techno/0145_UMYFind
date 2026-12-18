@@ -42,12 +42,40 @@ Updated every week (Guideline C.1 and E.5).
 | 3.6 | User management and profile editing | Not started | Not started | Week 3 |
 | 3.9 | Admin dashboard and status management | Not started | Not started | Week 3 |
 
-## Progress log
+## Progress Mingguan (Weekly Progress)
 
-| Week | Work done |
-| --- | --- |
-| 2 | Aligned the code with the submitted SRS: JSON with kotlinx.serialization (SRS 4.3), seed.sql (SRS 6.2), package layout data / ui / navigation / util (SRS 6.2), category filter chips (SRS 3.5.2), field count on categories (CAT-2), "Load more" button (REP-6), phone shown only when the reporter allows it (REP-7, SEC-8), pull-to-refresh on all lists (SRS 4.1). Reports API with photo upload (multer), validation of category fields, search, filters and paging. Android: home feed with Lost / Found tabs, search with filter sheet, report detail, create and edit form with dynamic fields, camera or gallery photo compressed to a local file, drafts saved as JSON, My Reports, Saved Items stored in a local JSON file, admin category editor and admin reports list. |
-| 1 | Project structure, MySQL schema and seed, auth API (register, login, refresh, logout, me), role middleware, categories API. Android: Compose project, theme, Navigation Compose with student and admin graphs, MVVM, Retrofit with automatic token refresh, Splash, Login, Register, student home and admin categories screens. |
+The timeline of UMYFind, written from the real git commit history. Since week 2, every part is built on its own `feature/*` branch and merged into `develop`; `develop` is merged into `main` at the end of the week.
+
+### 📅 Minggu 1 / Week 1 (30 Nov 2026 – 6 Dec 2026)
+
+- **Project setup and documents** (`bc84509`, `8ba2128`): SRS document, `.gitignore`, Node.js project with `.env.example` configuration.
+- **Database** (`a55d829`): MySQL schema for users, categories, item reports, claim requests and refresh tokens, with init and seed scripts.
+- **Backend foundation** (`d900615`): JSON response envelope, input validators and central error handling.
+- **Authentication API** (`018b9d0`): register, login, logout and `me`, 15-minute JWT access token and rotating 7-day refresh token, bcrypt passwords.
+- **Authorization and categories API** (`41bb004`): role check middleware (Student / Admin), categories API and server entry point.
+- **Android project and theme** (`631263d`, `857d7f2`): Jetpack Compose project setup and Material 3 theme.
+- **Android data layer** (`4f6ca78`): Retrofit API, DataStore for tokens and automatic token refresh.
+- **Shared code** (`174fd38`): form validators with unit tests and reusable UI components.
+- **Auth screens (MVVM)** (`4bd8484`): Splash, Login and Register screens with ViewModels.
+- **Navigation** (`ab06569`): Navigation Compose with separate student and admin graphs.
+- **README** (`f18945e`): setup guide and week 1 feature status.
+
+### 📅 Minggu 2 / Week 2 (14 Dec 2026 – 20 Dec 2026)
+
+- **Aligning the code with the SRS** – `feature/srs-json-and-packages` (`3f2b28e`, `eb075d5`, `dcf377e`): JSON read and written with kotlinx.serialization (SRS 4.3), packages arranged as data / ui / navigation / util (SRS 6.2).
+- **Seed data as SQL** – `feature/seed-sql` (`694e691`): `seed.sql` replaces `seed.js` (SRS 6.2).
+- **Item reports API** – `feature/reports-api` (`90178ba`, `7a372e1`, `1b5f8e6`, `7072398`): photo upload with multer (SEC-5), validation against each category's dynamic fields (REP-1 to REP-4), search with filters and paging, CRUDS endpoints with ownership rules.
+- **Android reports data and local files** – `feature/reports-data` (`2fe784a`, `36a51c4`, `28a5085`, `65ecf07`): Coil for photos, report models and API endpoints, report repository, category create / edit / delete, photos, drafts and saved items stored as local files (FILE-1, SAV-1).
+- **Report screens** – `feature/report-screens` (`d2b358d`, `a7df1ab`, `4d66a9c`, `1f46040`): home feed, search with filter chips, My Reports, report detail with bookmark and delete, report form with dynamic fields, photo and drafts.
+- **Saved items (local CRUDS)** – `feature/saved-items` (`8d5400d`): saved items screen backed by a local JSON file, with personal notes (SRS 3.7).
+- **Admin categories** – `feature/admin-categories` (`093175f`, `6f7fba2`): field count on category cards (CAT-2), category editor with dynamic fields (CAT-1, CAT-3, CAT-4).
+- **Navigation and release** – `feature/week2-navigation` (`56e6630`, `c2c7a87`): new screens connected to the navigation graphs, README updated, `develop` merged into `main`.
+
+### 📅 Minggu 3 / Week 3 (21 Dec 2026 – 27 Dec 2026) – planned
+
+- Claim requests CRUDS with admin review (SRS 3.4).
+- User management and profile editing (SRS 3.6).
+- Admin dashboard and report status management (SRS 3.9).
 
 ## Project structure
 
