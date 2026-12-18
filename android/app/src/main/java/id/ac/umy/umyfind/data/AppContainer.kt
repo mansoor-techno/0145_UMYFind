@@ -1,4 +1,4 @@
-package id.ac.umy.umyfind.di
+package id.ac.umy.umyfind.data
 
 import android.content.Context
 import id.ac.umy.umyfind.data.local.SessionStore
