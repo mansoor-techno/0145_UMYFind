@@ -19,11 +19,13 @@ fun TabScaffold(
     title: String,
     actions: @Composable RowScope.() -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(title) }, actions = actions) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = floatingActionButton,
         // The bottom bar of MainScaffold already handles the navigation bar inset.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         content = content,
