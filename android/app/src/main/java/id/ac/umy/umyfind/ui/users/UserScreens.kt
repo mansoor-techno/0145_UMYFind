@@ -218,16 +218,16 @@ fun StudentFormScreen(
     if (confirmDelete) {
         val hasActivity = state.reportCount > 0 || state.claimCount > 0
         ConfirmDialog(
-            title = "Delete this student?",
+            title = if (hasActivity) "This student cannot be deleted" else "Delete this student?",
             message = if (hasActivity) {
-                "This student has reports or claims, so the account cannot be deleted. Turn off \"Account active\" to deactivate it instead."
+                "This student has reports or claims, so the account cannot be deleted. Deactivate it instead: the student will not be able to log in."
             } else {
                 "The account will be removed permanently. This cannot be undone."
             },
-            confirmLabel = "Delete",
+            confirmLabel = if (hasActivity) "Deactivate" else "Delete",
             onConfirm = {
                 confirmDelete = false
-                viewModel.delete()
+                if (hasActivity) viewModel.deactivate() else viewModel.delete()
             },
             onDismiss = { confirmDelete = false },
         )

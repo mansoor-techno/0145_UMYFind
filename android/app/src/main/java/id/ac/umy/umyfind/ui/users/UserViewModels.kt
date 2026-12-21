@@ -136,6 +136,12 @@ class StudentFormViewModel(private val studentId: Int, private val users: UserRe
         }
     }
 
+    /** USR-4: a student with reports or claims is deactivated instead of deleted. */
+    fun deactivate() {
+        _uiState.update { it.copy(isActive = false) }
+        save()
+    }
+
     /** USR-4: the server refuses (409) when the student has reports or claims. */
     fun delete() {
         _uiState.update { it.copy(isSaving = true) }
