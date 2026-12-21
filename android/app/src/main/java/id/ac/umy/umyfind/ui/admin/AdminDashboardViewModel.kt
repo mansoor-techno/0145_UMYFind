@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.ac.umy.umyfind.data.model.DashboardStats
 import id.ac.umy.umyfind.data.repository.ReportRepository
+import id.ac.umy.umyfind.data.repository.UserRepository
 import id.ac.umy.umyfind.ui.appViewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +20,10 @@ data class DashboardUiState(
 )
 
 /** DSH-1, DSH-2: counters, pending claims shortcut and the five newest reports. */
-class AdminDashboardViewModel(private val reports: ReportRepository) : ViewModel() {
+class AdminDashboardViewModel(
+    private val reports: ReportRepository,
+    private val users: UserRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
@@ -28,6 +32,8 @@ class AdminDashboardViewModel(private val reports: ReportRepository) : ViewModel
         load()
         // Claims and reports both bump this counter, so the numbers stay current.
         viewModelScope.launch { reports.changes.drop(1).collect { load() } }
+        // The student counter changes when an admin adds or deletes a student.
+        viewModelScope.launch { users.changes.drop(1).collect { load() } }
     }
 
     fun load() {
@@ -40,6 +46,6 @@ class AdminDashboardViewModel(private val reports: ReportRepository) : ViewModel
     }
 
     companion object {
-        val Factory = appViewModelFactory { AdminDashboardViewModel(it.reportRepository) }
+        val Factory = appViewModelFactory { AdminDashboardViewModel(it.reportRepository, it.userRepository) }
     }
 }
