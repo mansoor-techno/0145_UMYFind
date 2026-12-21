@@ -78,7 +78,7 @@ fun AdminCategoriesScreen(
                     ) {
                         item {
                             Text(
-                                "${state.categories.size} categories",
+                                if (state.categories.size == 1) "1 category" else "${state.categories.size} categories",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

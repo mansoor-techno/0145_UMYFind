@@ -45,11 +45,23 @@ object Routes {
     const val CLAIM_EDIT = "claim/{id}/edit"
     const val MY_CLAIMS = "my-claims"
 
+    // Profile and users (SRS 3.6)
+    const val PROFILE_EDIT = "profile/edit"
+    const val CHANGE_PASSWORD = "profile/password"
+    const val ADMIN_PROFILE = "admin/profile"
+    const val STUDENT_FORM = "students/{id}"
+
     fun reportDetail(id: Int) = "report/$id"
     fun reportEdit(id: Int) = "report/$id/edit"
     fun claimNew(reportId: Int) = "report/$reportId/claim"
     fun claimDetail(id: Int) = "claim/$id"
     fun claimEdit(id: Int) = "claim/$id/edit"
+
+    /** 0 = new student */
+    fun studentForm(id: Int) = "students/$id"
+
+    /** Key used to pass a one-time message back to the previous screen ("Profile updated"). */
+    const val KEY_MESSAGE = "message"
 
     /** 0 = new category */
     fun categoryForm(id: Int) = "category/$id"
