@@ -30,12 +30,25 @@ data class ReportDetailUiState(
     val isAdmin: Boolean = false,
     val isSaved: Boolean = false,
     val isDeleting: Boolean = false,
+    val isChangingStatus: Boolean = false,
     val deleted: Boolean = false,
     val message: String? = null,
 ) {
     /** REP-8: owner while OPEN, or any admin. */
     val canEdit: Boolean
         get() = report != null && (isAdmin || (report.isOwner && report.status == ReportStatus.OPEN))
+
+    /**
+     * DSH-4: the status changes an admin may make. CLAIMED is only reached
+     * by approving a claim (CLM-9), and RETURNED is final.
+     */
+    val statusChanges: List<ReportStatus>
+        get() = if (!isAdmin || report == null) emptyList() else when (report.status) {
+            ReportStatus.OPEN -> listOf(ReportStatus.CLOSED)
+            ReportStatus.CLOSED -> listOf(ReportStatus.OPEN)
+            ReportStatus.CLAIMED -> listOf(ReportStatus.RETURNED)
+            ReportStatus.RETURNED -> emptyList()
+        }
 
     /** REP-9: owner without an approved claim, or any admin. */
     val canDelete: Boolean
@@ -113,6 +126,20 @@ class ReportDetailViewModel(
                     _uiState.update { it.copy(isDeleting = false, deleted = true) }
                 }
                 .onFailure { e -> _uiState.update { it.copy(isDeleting = false, message = e.message) } }
+        }
+    }
+
+    /** DSH-4: admin status change. */
+    fun changeStatus(status: ReportStatus) {
+        _uiState.update { it.copy(isChangingStatus = true) }
+        viewModelScope.launch {
+            reports.changeStatus(reportId, status)
+                .onSuccess { report ->
+                    _uiState.update {
+                        it.copy(report = report, isChangingStatus = false, message = "Status changed to ${status.label}")
+                    }
+                }
+                .onFailure { e -> _uiState.update { it.copy(isChangingStatus = false, message = e.message) } }
         }
     }
 
