@@ -29,7 +29,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.composable
 import id.ac.umy.umyfind.navigation.Routes
+import id.ac.umy.umyfind.navigation.claimScreens
 import id.ac.umy.umyfind.navigation.reportScreens
+import id.ac.umy.umyfind.ui.claims.AdminClaimsScreen
 import id.ac.umy.umyfind.ui.components.BottomTab
 import id.ac.umy.umyfind.ui.components.ComingSoonView
 import id.ac.umy.umyfind.ui.components.ConfirmDialog
@@ -56,9 +58,7 @@ fun AdminMainScreen() {
             SearchScreen(title = "Manage reports", onReportClick = { nav.navigate(Routes.reportDetail(it.id)) })
         }
         composable(Routes.Admin.CLAIMS) {
-            TabScaffold("Review claims") {
-                ComingSoonView("Review ownership claims", phase = 3, modifier = Modifier.padding(it))
-            }
+            AdminClaimsScreen(onClaimClick = { id -> nav.navigate(Routes.claimDetail(id)) })
         }
         composable(Routes.Admin.CATEGORIES) {
             AdminCategoriesScreen(
@@ -73,6 +73,7 @@ fun AdminMainScreen() {
         }
         composable(Routes.CATEGORY_FORM) { CategoryFormScreen(onDone = { nav.popBackStack() }) }
         reportScreens(nav)
+        claimScreens(nav)
     }
 }
 

@@ -158,3 +158,132 @@ data class ReportsPageData(
 data class ReportData(
     val report: ReportDto,
 )
+
+// ---------- Claims (SRS 3.4) ----------
+
+@Serializable
+data class ClaimReportDto(
+    val id: Int,
+    val title: String,
+    val type: String,
+    val status: String,
+    val photoUrl: String? = null,
+    val location: String,
+    val eventDate: String,
+    val categoryName: String,
+)
+
+@Serializable
+data class ClaimantDto(
+    val id: Int,
+    val fullName: String,
+    val nim: String? = null,
+)
+
+@Serializable
+data class ClaimDto(
+    val id: Int,
+    val status: String,
+    val proofDescription: String,
+    val proofPhotoUrl: String? = null,
+    val contactPhone: String,
+    val adminNote: String? = null,
+    val reviewedAt: String? = null,
+    val createdAt: String,
+    val updatedAt: String,
+    val pickupLocation: String? = null,
+    val report: ClaimReportDto,
+    val claimant: ClaimantDto,
+    val reviewerName: String? = null,
+    val isOwner: Boolean = false,
+)
+
+@Serializable
+data class ClaimsPageData(
+    val claims: List<ClaimDto>,
+    val page: Int,
+    val total: Int,
+    val hasMore: Boolean,
+)
+
+@Serializable
+data class ClaimData(
+    val claim: ClaimDto,
+)
+
+/** CLM-8: decision is "APPROVED" or "REJECTED". */
+@Serializable
+data class ReviewRequest(
+    val decision: String,
+    val note: String?,
+)
+
+// ---------- Report status (DSH-4) ----------
+
+@Serializable
+data class StatusRequest(
+    val status: String,
+)
+
+// ---------- Users and profile (SRS 3.6) ----------
+
+@Serializable
+data class StudentDto(
+    val id: Int,
+    val fullName: String,
+    val nim: String? = null,
+    val email: String,
+    val phone: String? = null,
+    val isActive: Boolean = true,
+    val reportCount: Int = 0,
+    val claimCount: Int = 0,
+)
+
+@Serializable
+data class StudentsPageData(
+    val users: List<StudentDto>,
+    val page: Int,
+    val total: Int,
+    val hasMore: Boolean,
+)
+
+@Serializable
+data class StudentData(
+    val user: StudentDto,
+)
+
+/** USR-2 (with password) and USR-3 (without password, with isActive). */
+@Serializable
+data class StudentRequest(
+    val fullName: String,
+    val nim: String,
+    val email: String,
+    val phone: String?,
+    val password: String? = null,
+    val isActive: Boolean? = null,
+)
+
+@Serializable
+data class ProfileRequest(
+    val fullName: String,
+    val phone: String?,
+)
+
+@Serializable
+data class PasswordRequest(
+    val currentPassword: String,
+    val newPassword: String,
+)
+
+// ---------- Admin dashboard (SRS 3.9) ----------
+
+@Serializable
+data class StatsData(
+    val totalReports: Int,
+    val openLost: Int,
+    val openFound: Int,
+    val pendingClaims: Int,
+    val returnedThisMonth: Int,
+    val totalStudents: Int,
+    val newestReports: List<ReportDto> = emptyList(),
+)
