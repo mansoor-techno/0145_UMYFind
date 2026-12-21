@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +69,7 @@ fun ReportDetailScreen(
     onBack: () -> Unit,
     onEdit: (Int) -> Unit,
     onDeleted: () -> Unit,
+    onClaim: (Int) -> Unit,
     viewModel: ReportDetailViewModel = viewModel(factory = ReportDetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -119,7 +121,7 @@ fun ReportDetailScreen(
                 )
             }
             report == null -> ErrorView(state.errorMessage ?: "Could not load the report", viewModel::load, Modifier.padding(padding))
-            else -> ReportContent(report, isAdmin = state.isAdmin, modifier = Modifier.padding(padding))
+            else -> ReportContent(report, isAdmin = state.isAdmin, onClaim = onClaim, modifier = Modifier.padding(padding))
         }
     }
 
@@ -138,7 +140,7 @@ fun ReportDetailScreen(
 }
 
 @Composable
-private fun ReportContent(report: Report, isAdmin: Boolean, modifier: Modifier = Modifier) {
+private fun ReportContent(report: Report, isAdmin: Boolean, onClaim: (Int) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -181,6 +183,8 @@ private fun ReportContent(report: Report, isAdmin: Boolean, modifier: Modifier =
                     DetailRow(Icons.Filled.Inventory2, "Kept at", report.storageLocation)
                 }
                 DetailRow(Icons.Filled.Schedule, "Posted", Formatters.date(report.createdAt))
+                // DSH-5: current status and last-updated time
+                DetailRow(Icons.Filled.Update, "Last updated", Formatters.dateTime(report.updatedAt))
             }
         }
 
@@ -219,10 +223,10 @@ private fun ReportContent(report: Report, isAdmin: Boolean, modifier: Modifier =
             }
         }
 
-        // SRS 3.4: ownership claims are built in Phase 3.
+        // CLM-1: claims only on an OPEN FOUND report that is not the student's own
         if (!isAdmin && report.type == ReportType.FOUND && report.status == ReportStatus.OPEN && !report.isOwner) {
-            Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-                Text("This is mine (claims open in Phase 3)")
+            Button(onClick = { onClaim(report.id) }, modifier = Modifier.fillMaxWidth()) {
+                Text("This is mine")
             }
         }
         if (!isAdmin && report.isOwner && report.status != ReportStatus.OPEN) {

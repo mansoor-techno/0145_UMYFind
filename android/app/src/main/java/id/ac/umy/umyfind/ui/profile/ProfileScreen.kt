@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -44,6 +45,7 @@ import id.ac.umy.umyfind.ui.components.TabScaffold
 @Composable
 fun ProfileScreen(
     onMyReports: (() -> Unit)? = null,
+    onMyClaims: (() -> Unit)? = null,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val user by viewModel.user.collectAsStateWithLifecycle()
@@ -91,6 +93,13 @@ fun ProfileScreen(
                     Icon(Icons.Filled.Inventory2, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
                     Text("My reports")
+                }
+            }
+            if (onMyClaims != null) {
+                OutlinedButton(onClick = onMyClaims, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.TaskAlt, contentDescription = null)
+                    Spacer(Modifier.size(8.dp))
+                    Text("My claims")
                 }
             }
             Text(

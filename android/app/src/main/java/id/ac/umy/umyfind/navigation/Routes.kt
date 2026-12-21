@@ -39,8 +39,17 @@ object Routes {
     const val MY_REPORTS = "my-reports"
     const val CATEGORY_FORM = "category/{id}"
 
+    // Claims (SRS 3.4)
+    const val CLAIM_NEW = "report/{reportId}/claim"
+    const val CLAIM_DETAIL = "claim/{id}"
+    const val CLAIM_EDIT = "claim/{id}/edit"
+    const val MY_CLAIMS = "my-claims"
+
     fun reportDetail(id: Int) = "report/$id"
     fun reportEdit(id: Int) = "report/$id/edit"
+    fun claimNew(reportId: Int) = "report/$reportId/claim"
+    fun claimDetail(id: Int) = "claim/$id"
+    fun claimEdit(id: Int) = "claim/$id/edit"
 
     /** 0 = new category */
     fun categoryForm(id: Int) = "category/$id"

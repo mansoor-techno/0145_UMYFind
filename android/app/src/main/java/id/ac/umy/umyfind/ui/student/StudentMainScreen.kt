@@ -9,10 +9,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.composable
 import id.ac.umy.umyfind.navigation.Routes
+import id.ac.umy.umyfind.navigation.claimScreens
 import id.ac.umy.umyfind.navigation.reportScreens
 import id.ac.umy.umyfind.ui.components.BottomTab
 import id.ac.umy.umyfind.ui.components.MainScaffold
 import id.ac.umy.umyfind.ui.components.navigateToTab
+import id.ac.umy.umyfind.ui.claims.MyClaimsScreen
 import id.ac.umy.umyfind.ui.profile.ProfileScreen
 import id.ac.umy.umyfind.ui.reports.HomeFeedScreen
 import id.ac.umy.umyfind.ui.reports.MyReportsScreen
@@ -53,7 +55,10 @@ fun StudentMainScreen() {
             SavedItemsScreen(onItemClick = { id -> nav.navigate(Routes.reportDetail(id)) })
         }
         composable(Routes.Student.PROFILE) {
-            ProfileScreen(onMyReports = { nav.navigate(Routes.MY_REPORTS) })
+            ProfileScreen(
+                onMyReports = { nav.navigate(Routes.MY_REPORTS) },
+                onMyClaims = { nav.navigate(Routes.MY_CLAIMS) },
+            )
         }
         composable(Routes.MY_REPORTS) {
             MyReportsScreen(
@@ -61,6 +66,10 @@ fun StudentMainScreen() {
                 onReportClick = { nav.navigate(Routes.reportDetail(it.id)) },
             )
         }
+        composable(Routes.MY_CLAIMS) {
+            MyClaimsScreen(onBack = { nav.popBackStack() }, onClaimClick = { id -> nav.navigate(Routes.claimDetail(id)) })
+        }
         reportScreens(nav)
+        claimScreens(nav)
     }
 }
