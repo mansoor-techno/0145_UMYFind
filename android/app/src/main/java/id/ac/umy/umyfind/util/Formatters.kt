@@ -17,6 +17,16 @@ object Formatters {
         return runCatching { LocalDate.parse(isoDate.take(10)).format(displayDate) }.getOrDefault(isoDate)
     }
 
+    private val displayDateTime = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH)
+
+    /** "2026-12-21 14:05:00" -> "21 Dec 2026, 14:05" (DSH-5: last-updated time). */
+    fun dateTime(value: String?): String {
+        if (value.isNullOrBlank()) return ""
+        return runCatching {
+            java.time.LocalDateTime.parse(value.take(19).replace(' ', 'T')).format(displayDateTime)
+        }.getOrDefault(date(value))
+    }
+
     fun today(): String = LocalDate.now().toString()
 
     /** The Material date picker works with UTC midnight in milliseconds. */

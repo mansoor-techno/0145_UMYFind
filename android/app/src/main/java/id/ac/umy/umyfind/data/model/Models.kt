@@ -1,6 +1,9 @@
 package id.ac.umy.umyfind.data.model
 
 import id.ac.umy.umyfind.data.remote.dto.CategoryDto
+import id.ac.umy.umyfind.data.remote.dto.ClaimDto
+import id.ac.umy.umyfind.data.remote.dto.StatsData
+import id.ac.umy.umyfind.data.remote.dto.StudentDto
 import id.ac.umy.umyfind.data.remote.dto.CustomFieldDto
 import id.ac.umy.umyfind.data.remote.dto.ReportDto
 import id.ac.umy.umyfind.data.remote.dto.UserDto
@@ -193,4 +196,121 @@ fun Report.toSavedItem(now: Long = System.currentTimeMillis()) = SavedItem(
     eventDate = eventDate,
     note = "",
     savedAt = now,
+)
+
+// ---------- Claims (SRS 3.4) ----------
+
+/** Claim lifecycle (SRS 3.9 claim status table). */
+enum class ClaimStatus(val label: String) {
+    PENDING("Pending"),
+    APPROVED("Approved"),
+    REJECTED("Rejected"),
+}
+
+data class Claim(
+    val id: Int,
+    val status: ClaimStatus,
+    val proofDescription: String,
+    val proofPhotoUrl: String?,
+    val contactPhone: String,
+    val adminNote: String?,
+    val reviewedAt: String?,
+    val createdAt: String,
+    val updatedAt: String,
+    /** The report's storage location, filled only after approval (CLM-11). */
+    val pickupLocation: String?,
+    val reportId: Int,
+    val reportTitle: String,
+    val reportStatus: ReportStatus,
+    val reportPhotoUrl: String?,
+    val reportLocation: String,
+    val reportCategoryName: String,
+    val claimantName: String,
+    val claimantNim: String?,
+    val reviewerName: String?,
+    val isOwner: Boolean,
+)
+
+fun ClaimDto.toClaim() = Claim(
+    id = id,
+    status = ClaimStatus.entries.firstOrNull { it.name == status } ?: ClaimStatus.PENDING,
+    proofDescription = proofDescription,
+    proofPhotoUrl = proofPhotoUrl,
+    contactPhone = contactPhone,
+    adminNote = adminNote,
+    reviewedAt = reviewedAt,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    pickupLocation = pickupLocation,
+    reportId = report.id,
+    reportTitle = report.title,
+    reportStatus = ReportStatus.entries.firstOrNull { it.name == report.status } ?: ReportStatus.OPEN,
+    reportPhotoUrl = report.photoUrl,
+    reportLocation = report.location,
+    reportCategoryName = report.categoryName,
+    claimantName = claimant.fullName,
+    claimantNim = claimant.nim,
+    reviewerName = reviewerName,
+    isOwner = isOwner,
+)
+
+/** What the student typed in the claim form (CLM-3). */
+data class ClaimForm(
+    val proofDescription: String,
+    val contactPhone: String,
+    val removePhoto: Boolean = false,
+)
+
+// ---------- Users (SRS 3.6) ----------
+
+/** A student account as the admin sees it (USR-1). */
+data class Student(
+    val id: Int,
+    val fullName: String,
+    val nim: String,
+    val email: String,
+    val phone: String?,
+    val isActive: Boolean,
+    val reportCount: Int,
+    val claimCount: Int,
+)
+
+fun StudentDto.toStudent() = Student(
+    id = id,
+    fullName = fullName,
+    nim = nim.orEmpty(),
+    email = email,
+    phone = phone,
+    isActive = isActive,
+    reportCount = reportCount,
+    claimCount = claimCount,
+)
+
+// ---------- Admin dashboard (SRS 3.9) ----------
+
+data class DashboardStats(
+    val totalReports: Int,
+    val openLost: Int,
+    val openFound: Int,
+    val pendingClaims: Int,
+    val returnedThisMonth: Int,
+    val totalStudents: Int,
+    val newestReports: List<Report>,
+)
+
+fun StatsData.toStats() = DashboardStats(
+    totalReports = totalReports,
+    openLost = openLost,
+    openFound = openFound,
+    pendingClaims = pendingClaims,
+    returnedThisMonth = returnedThisMonth,
+    totalStudents = totalStudents,
+    newestReports = newestReports.map { it.toReport() },
+)
+
+/** One page of any list (claims, students). */
+data class Page<T>(
+    val items: List<T>,
+    val page: Int,
+    val hasMore: Boolean,
 )
