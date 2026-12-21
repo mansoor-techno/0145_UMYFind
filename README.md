@@ -11,6 +11,8 @@ UMYFind helps students of Universitas Muhammadiyah Yogyakarta report lost and fo
 | Lecturer | HARIS, S.T., M.Eng. |
 | Theme | Lingkungan & Sosial |
 | Requirements | [Software Requirement Specification (PDF)](docs/UMYFind_SRS.pdf) |
+| Mobile repository | This repository (Android app) |
+| API repository | [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind) (Node.js + Express + MySQL backend) |
 
 ## Tech stack
 
@@ -20,7 +22,7 @@ UMYFind helps students of Universitas Muhammadiyah Yogyakarta report lost and fo
 | Networking | Retrofit, OkHttp |
 | JSON | kotlinx.serialization (API responses and local JSON files) |
 | Local storage | Preferences DataStore (tokens), JSON files (saved items, drafts) – no Room |
-| Backend | Node.js 20, Express, REST API with JSON |
+| Backend ([API repository](https://github.com/mansoor-techno/0145_API_UMYFind)) | Node.js 20, Express, REST API with JSON |
 | Auth | JWT access token (15 min) + rotating refresh token (7 days), bcrypt |
 | Database | MySQL 8.0 |
 | Images | Coil (Android), multer (backend uploads) |
@@ -71,23 +73,18 @@ The timeline of UMYFind, written from the real git commit history. Since week 2,
 - **Admin categories** – `feature/admin-categories` (`093175f`, `6f7fba2`): field count on category cards (CAT-2), category editor with dynamic fields (CAT-1, CAT-3, CAT-4).
 - **Navigation and release** – `feature/week2-navigation` (`56e6630`, `c2c7a87`): new screens connected to the navigation graphs, README updated, `develop` merged into `main`.
 
-### 📅 Minggu 3 / Week 3 (21 Dec 2026 – 27 Dec 2026) – planned
+### 📅 Minggu 3 / Week 3 (21 Dec 2026 – 27 Dec 2026)
 
-- Claim requests CRUDS with admin review (SRS 3.4).
+- **Separate API repository** – `feature/move-backend-to-api-repo`: as the lecturer asked, the backend moved with its commit history to [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind); this repository now holds the Android app.
+- Planned: claim requests CRUDS with admin review (SRS 3.4).
 - User management and profile editing (SRS 3.6).
 - Admin dashboard and report status management (SRS 3.9).
 
 ## Project structure
 
+The backend lives in its own repository: [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind).
+
 ```
-backend/                 Node.js + Express REST API
-  database/schema.sql    MySQL tables (SRS 6.1)
-  database/seed.sql      Admin account and default categories
-  database/init.js       Runs schema.sql or seed.sql (npm run db:init / db:seed)
-  src/routes/            URL -> controller
-  src/controllers/       Request handling and validation
-  src/models/            SQL queries
-  src/middleware/        JWT auth, role check, errors
 android/                 Android Studio project (Kotlin + Jetpack Compose)
   app/src/main/java/id/ac/umy/umyfind/
     data/                Models, Retrofit API, local files, repositories, app container
@@ -105,14 +102,15 @@ Start MySQL (for example from XAMPP or MySQL Workbench).
 
 ### 2. Backend
 
+Clone and start the API from [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind) (steps in its README):
+
 ```bash
-cd backend
+git clone https://github.com/mansoor-techno/0145_API_UMYFind.git
+cd 0145_API_UMYFind
 npm install
 cp .env.example .env      # on Windows: copy .env.example .env
-# open .env and set DB_PASSWORD and a long JWT_SECRET
-npm run db:init           # creates the umyfind database and tables
-npm run db:seed           # adds the admin account and categories
-# or import database/schema.sql and then database/seed.sql in phpMyAdmin
+npm run db:init
+npm run db:seed
 npm start                 # API on http://localhost:3000
 ```
 
@@ -140,9 +138,9 @@ Check it works: open http://localhost:3000/api/health in a browser.
 | Admin | admin@umyfind.ac.id | Admin12345 |
 | Student | Register a new account in the app | |
 
-## REST API
+## REST API used by the app
 
-All responses use `{ "success": true, "message": "...", "data": ... }`. Errors use `success: false` and may include field `errors`.
+Served by the [API repository](https://github.com/mansoor-techno/0145_API_UMYFind). All responses use `{ "success": true, "message": "...", "data": ... }`. Errors use `success: false` and may include field `errors`.
 
 | Method | Endpoint | Role | Status |
 | --- | --- | --- | --- |
