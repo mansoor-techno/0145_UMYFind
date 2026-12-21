@@ -7,9 +7,13 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.navigation.compose.composable
 import id.ac.umy.umyfind.navigation.Routes
 import id.ac.umy.umyfind.navigation.claimScreens
+import id.ac.umy.umyfind.navigation.clearMessage
+import id.ac.umy.umyfind.navigation.messageState
+import id.ac.umy.umyfind.navigation.profileEditScreens
 import id.ac.umy.umyfind.navigation.reportScreens
 import id.ac.umy.umyfind.ui.components.BottomTab
 import id.ac.umy.umyfind.ui.components.MainScaffold
@@ -54,10 +58,15 @@ fun StudentMainScreen() {
         composable(Routes.Student.SAVED) {
             SavedItemsScreen(onItemClick = { id -> nav.navigate(Routes.reportDetail(id)) })
         }
-        composable(Routes.Student.PROFILE) {
+        composable(Routes.Student.PROFILE) { entry ->
+            val message by entry.messageState()
             ProfileScreen(
                 onMyReports = { nav.navigate(Routes.MY_REPORTS) },
                 onMyClaims = { nav.navigate(Routes.MY_CLAIMS) },
+                onEditProfile = { nav.navigate(Routes.PROFILE_EDIT) },
+                onChangePassword = { nav.navigate(Routes.CHANGE_PASSWORD) },
+                message = message,
+                onMessageShown = { entry.clearMessage() },
             )
         }
         composable(Routes.MY_REPORTS) {
@@ -71,5 +80,6 @@ fun StudentMainScreen() {
         }
         reportScreens(nav)
         claimScreens(nav)
+        profileEditScreens(nav)
     }
 }
