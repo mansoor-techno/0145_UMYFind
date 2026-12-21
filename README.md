@@ -40,9 +40,9 @@ Updated every week (Guideline C.1 and E.5).
 | 3.3 | Home feed, search and filters, My Reports | Done | Done | Done (Week 2) |
 | 3.7 | Saved items (local JSON file CRUDS) | – | Done | Done (Week 2) |
 | 3.8 | Local photo and draft storage | – | Done | Done (Week 2) |
-| 3.4 | Claim requests CRUDS + admin review | Not started | Not started | Week 3 |
-| 3.6 | User management and profile editing | Not started | Not started | Week 3 |
-| 3.9 | Admin dashboard and status management | Not started | Not started | Week 3 |
+| 3.4 | Claim requests CRUDS + admin review | Done | Done | Done (Week 3) |
+| 3.6 | User management and profile editing | Done | Done | Done (Week 3) |
+| 3.9 | Admin dashboard and status management | Done | Done | Done (Week 3) |
 
 ## Progress Mingguan (Weekly Progress)
 
@@ -75,10 +75,9 @@ The timeline of UMYFind, written from the real git commit history. Since week 2,
 
 ### 📅 Minggu 3 / Week 3 (21 Dec 2026 – 27 Dec 2026)
 
-- **Separate API repository** – `feature/move-backend-to-api-repo`: as the lecturer asked, the backend moved with its commit history to [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind); this repository now holds the Android app.
-- Planned: claim requests CRUDS with admin review (SRS 3.4).
-- User management and profile editing (SRS 3.6).
-- Admin dashboard and report status management (SRS 3.9).
+- **Separate API repository** – `feature/move-backend-to-api-repo` (`6307403`, `3fbd2fd`, `0cd6710`): as the lecturer asked, the backend moved with its commit history to [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind); this repository now holds the Android app. The claims, users, dashboard and status endpoints of this week are in that repository.
+- **Claim requests (SRS 3.4)** – `feature/claims-screens` (`a495d34`, `2009fef`, `72cef5f`, `1fa37f5`, `c2eddc7`, `954c1d6`): API models and repositories, shared paged list, "This is mine" claim form with optional proof photo (CLM-1 to CLM-3, CLM-5), claim detail with cancel, pickup instructions and admin approve / reject with note (CLM-4, CLM-6, CLM-8, CLM-11), My Claims and admin Claims lists with search and status filter (CLM-7).
+- **Users, profile and dashboard (SRS 3.6, 3.9)** – `feature/users-dashboard-screens` (`ba998a9`, `145df6a`, `91560c7`, `a2810e7`, `f53ad9a`, `73317a7`, `eda5fa0`, `4facaea`): edit profile and change password (USR-6), admin student list, add, edit, deactivate and delete (USR-1 to USR-5), admin dashboard with six counters, pending claims shortcut and newest reports (DSH-1, DSH-2), report status changes with allowed transitions and last-updated time (DSH-4, DSH-5), two fixes found while testing on the emulator.
 
 ## Project structure
 
@@ -159,5 +158,15 @@ Served by the [API repository](https://github.com/mansoor-techno/0145_API_UMYFin
 | POST | `/api/reports` (multipart, field `photo`) | Logged in | Done |
 | PUT | `/api/reports/:id` (multipart) | Owner while OPEN, or admin | Done |
 | DELETE | `/api/reports/:id` | Owner, or admin | Done |
+| PATCH | `/api/reports/:id/status` (`status`) | Admin | Done |
+| POST | `/api/reports/:id/claims` (multipart, optional `photo`) | Student | Done |
+| GET | `/api/claims/mine?q=&status=&page=` | Student | Done |
+| GET | `/api/claims?q=&status=&page=` | Admin | Done |
+| GET | `/api/claims/:id` | Claimant, admin | Done |
+| PUT / DELETE | `/api/claims/:id` | Claimant while PENDING | Done |
+| PATCH | `/api/claims/:id/review` (`decision`, `note`) | Admin | Done |
+| GET / POST | `/api/users?q=&active=&page=` | Admin | Done |
+| GET / PUT / DELETE | `/api/users/:id` | Admin | Done |
+| PUT | `/api/users/me`, `/api/users/me/password` | Logged in | Done |
+| GET | `/api/admin/stats` | Admin | Done |
 | GET | `/uploads/:filename` | Public | Done |
-| | Claims, users, dashboard, report status | | Week 3 |

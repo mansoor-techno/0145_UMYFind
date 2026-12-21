@@ -51,4 +51,22 @@ object Validators {
 
     fun required(value: String, label: String): String? =
         if (value.isBlank()) "$label is required" else null
+
+    /** CLM-3: proof of ownership, 20 to 500 characters. */
+    fun proof(value: String): String? = when {
+        value.trim().length < 20 -> "Describe your proof in at least 20 characters"
+        value.trim().length > 500 -> "Proof can be at most 500 characters"
+        else -> null
+    }
+
+    /** CLM-3: the contact phone is required on a claim. */
+    fun requiredPhone(value: String): String? =
+        if (value.isBlank()) "Phone number is required" else phone(value)
+
+    /** CLM-8: a note is required when rejecting. */
+    fun rejectNote(value: String): String? = when {
+        value.isBlank() -> "Write why the claim is rejected"
+        value.trim().length > 255 -> "Note can be at most 255 characters"
+        else -> null
+    }
 }

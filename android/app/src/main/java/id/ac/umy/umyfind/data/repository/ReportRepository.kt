@@ -1,15 +1,18 @@
 package id.ac.umy.umyfind.data.repository
 
+import id.ac.umy.umyfind.data.model.DashboardStats
 import id.ac.umy.umyfind.data.model.Report
 import id.ac.umy.umyfind.data.model.ReportFilters
 import id.ac.umy.umyfind.data.model.ReportForm
 import id.ac.umy.umyfind.data.model.ReportPage
 import id.ac.umy.umyfind.data.model.ReportStatus
 import id.ac.umy.umyfind.data.model.toReport
+import id.ac.umy.umyfind.data.model.toStats
 import id.ac.umy.umyfind.data.remote.ApiService
 import id.ac.umy.umyfind.data.remote.AppJson
 import id.ac.umy.umyfind.data.remote.apiCall
 import id.ac.umy.umyfind.data.remote.dto.ReportsPageData
+import id.ac.umy.umyfind.data.remote.dto.StatusRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -62,6 +65,18 @@ class ReportRepository(private val api: ApiService) {
     /** REP-9 */
     suspend fun deleteReport(id: Int): Result<Unit> =
         apiCall { api.deleteReport(id) }.map { }.notifyChange()
+
+    /** DSH-4: admin status change (OPEN <-> CLOSED, CLAIMED -> RETURNED). */
+    suspend fun changeStatus(id: Int, status: ReportStatus): Result<Report> =
+        apiCall { api.changeReportStatus(id, StatusRequest(status.name)) }.map { it.report.toReport() }.notifyChange()
+
+    /** DSH-1, DSH-2: admin dashboard counters and newest reports. */
+    suspend fun getDashboardStats(): Result<DashboardStats> = apiCall { api.getStats() }.map { it.toStats() }
+
+    /** Called when something else changed reports, for example a claim was approved. */
+    fun markChanged() {
+        _changes.value += 1
+    }
 
     private fun ReportsPageData.toPage() = ReportPage(
         reports = reports.map { it.toReport() },

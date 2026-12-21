@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
@@ -68,11 +69,13 @@ fun ReportDetailScreen(
     onBack: () -> Unit,
     onEdit: (Int) -> Unit,
     onDeleted: () -> Unit,
+    onClaim: (Int) -> Unit,
     viewModel: ReportDetailViewModel = viewModel(factory = ReportDetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var pendingStatus by rememberSaveable { mutableStateOf<ReportStatus?>(null) }
 
     LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
     LaunchedEffect(state.message) {
@@ -119,8 +122,33 @@ fun ReportDetailScreen(
                 )
             }
             report == null -> ErrorView(state.errorMessage ?: "Could not load the report", viewModel::load, Modifier.padding(padding))
-            else -> ReportContent(report, isAdmin = state.isAdmin, modifier = Modifier.padding(padding))
+            else -> ReportContent(
+                report,
+                isAdmin = state.isAdmin,
+                onClaim = onClaim,
+                statusChanges = state.statusChanges,
+                statusEnabled = !state.isChangingStatus,
+                onChangeStatus = { pendingStatus = it },
+                modifier = Modifier.padding(padding),
+            )
         }
+    }
+
+    pendingStatus?.let { status ->
+        ConfirmDialog(
+            title = statusActionLabel(status) + "?",
+            message = when (status) {
+                ReportStatus.RETURNED -> "Confirm the item was handed over to its owner. This finishes the case."
+                ReportStatus.CLOSED -> "The report is hidden from students and stops receiving claims."
+                else -> "The report becomes visible and searchable again."
+            },
+            confirmLabel = statusActionLabel(status),
+            onConfirm = {
+                pendingStatus = null
+                viewModel.changeStatus(status)
+            },
+            onDismiss = { pendingStatus = null },
+        )
     }
 
     if (confirmDelete) {
@@ -138,7 +166,15 @@ fun ReportDetailScreen(
 }
 
 @Composable
-private fun ReportContent(report: Report, isAdmin: Boolean, modifier: Modifier = Modifier) {
+private fun ReportContent(
+    report: Report,
+    isAdmin: Boolean,
+    onClaim: (Int) -> Unit,
+    statusChanges: List<ReportStatus>,
+    statusEnabled: Boolean,
+    onChangeStatus: (ReportStatus) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -181,6 +217,8 @@ private fun ReportContent(report: Report, isAdmin: Boolean, modifier: Modifier =
                     DetailRow(Icons.Filled.Inventory2, "Kept at", report.storageLocation)
                 }
                 DetailRow(Icons.Filled.Schedule, "Posted", Formatters.date(report.createdAt))
+                // DSH-5: current status and last-updated time
+                DetailRow(Icons.Filled.Update, "Last updated", Formatters.dateTime(report.updatedAt))
             }
         }
 
@@ -219,10 +257,34 @@ private fun ReportContent(report: Report, isAdmin: Boolean, modifier: Modifier =
             }
         }
 
-        // SRS 3.4: ownership claims are built in Phase 3.
+        // DSH-4: admin status lifecycle
+        if (isAdmin) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Report status", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when (report.status) {
+                            ReportStatus.OPEN -> "Open. A report becomes Claimed when you approve a claim."
+                            ReportStatus.CLAIMED -> "Claimed. Mark it Returned after the owner collects the item."
+                            ReportStatus.RETURNED -> "Returned. The case is finished."
+                            ReportStatus.CLOSED -> "Closed. Students cannot see or claim it."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    statusChanges.forEach { status ->
+                        OutlinedButton(onClick = { onChangeStatus(status) }, enabled = statusEnabled, modifier = Modifier.fillMaxWidth()) {
+                            Text(statusActionLabel(status))
+                        }
+                    }
+                }
+            }
+        }
+
+        // CLM-1: claims only on an OPEN FOUND report that is not the student's own
         if (!isAdmin && report.type == ReportType.FOUND && report.status == ReportStatus.OPEN && !report.isOwner) {
-            Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-                Text("This is mine (claims open in Phase 3)")
+            Button(onClick = { onClaim(report.id) }, modifier = Modifier.fillMaxWidth()) {
+                Text("This is mine")
             }
         }
         if (!isAdmin && report.isOwner && report.status != ReportStatus.OPEN) {
@@ -232,6 +294,13 @@ private fun ReportContent(report: Report, isAdmin: Boolean, modifier: Modifier =
         }
         Spacer(Modifier.size(8.dp))
     }
+}
+
+private fun statusActionLabel(status: ReportStatus) = when (status) {
+    ReportStatus.CLOSED -> "Close report"
+    ReportStatus.OPEN -> "Reopen report"
+    ReportStatus.RETURNED -> "Mark as returned"
+    ReportStatus.CLAIMED -> "Mark as claimed"
 }
 
 @Composable

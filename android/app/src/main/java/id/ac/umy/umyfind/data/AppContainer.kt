@@ -8,7 +8,9 @@ import id.ac.umy.umyfind.data.local.SessionStore
 import id.ac.umy.umyfind.data.remote.ApiClient
 import id.ac.umy.umyfind.data.repository.AuthRepository
 import id.ac.umy.umyfind.data.repository.CategoryRepository
+import id.ac.umy.umyfind.data.repository.ClaimRepository
 import id.ac.umy.umyfind.data.repository.ReportRepository
+import id.ac.umy.umyfind.data.repository.UserRepository
 
 /**
  * Creates the app's shared objects once (simple manual dependency injection).
@@ -24,6 +26,8 @@ class AppContainer(context: Context) {
     val authRepository = AuthRepository(apiClient.service, sessionStore)
     val categoryRepository = CategoryRepository(apiClient.service)
     val reportRepository = ReportRepository(apiClient.service)
+    val claimRepository = ClaimRepository(apiClient.service, reportRepository)
+    val userRepository = UserRepository(apiClient.service, sessionStore)
 
     // Local files on the phone (Guideline D.9)
     val photoStorage = PhotoStorage(appContext)
