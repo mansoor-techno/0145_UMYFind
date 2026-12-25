@@ -21,6 +21,7 @@ import id.ac.umy.umyfind.ui.components.BottomTab
 import id.ac.umy.umyfind.ui.components.MainScaffold
 import id.ac.umy.umyfind.ui.components.navigateToTab
 import id.ac.umy.umyfind.ui.profile.ProfileScreen
+import id.ac.umy.umyfind.ui.reports.ReportFormScreen
 import id.ac.umy.umyfind.ui.reports.SearchScreen
 import id.ac.umy.umyfind.ui.users.AdminUsersScreen
 import id.ac.umy.umyfind.ui.users.StudentFormScreen
@@ -47,7 +48,22 @@ fun AdminMainScreen() {
         }
         // DSH-3: search, filter, edit and delete any report (CLOSED ones included)
         composable(Routes.Admin.REPORTS) {
-            SearchScreen(title = "Manage reports", onReportClick = { nav.navigate(Routes.reportDetail(it.id)) })
+            SearchScreen(
+                title = "Manage reports",
+                onReportClick = { nav.navigate(Routes.reportDetail(it.id)) },
+                showClosed = true,
+                onNewReport = { nav.navigate(Routes.REPORT_NEW) },
+            )
+        }
+        // REP-1: staff can also register an item that was handed in at the office
+        composable(Routes.REPORT_NEW) {
+            ReportFormScreen(
+                onSaved = { id ->
+                    nav.navigate(Routes.reportDetail(id)) { popUpTo(Routes.REPORT_NEW) { inclusive = true } }
+                },
+                onLeave = { nav.popBackStack() },
+                showBackArrow = true,
+            )
         }
         // CLM-7, CLM-8
         composable(Routes.Admin.CLAIMS) {
