@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -49,17 +48,6 @@ fun ErrorView(message: String, onRetry: () -> Unit, modifier: Modifier = Modifie
 @Composable
 fun EmptyView(title: String, message: String, modifier: Modifier = Modifier) {
     MessageView(icon = Icons.Filled.Inbox, title = title, message = message, modifier = modifier)
-}
-
-/** Placeholder for tabs that are built in a later phase. */
-@Composable
-fun ComingSoonView(feature: String, phase: Int, modifier: Modifier = Modifier) {
-    MessageView(
-        icon = Icons.Filled.Construction,
-        title = feature,
-        message = "This screen is built in Phase $phase of the project.",
-        modifier = modifier,
-    )
 }
 
 @Composable
