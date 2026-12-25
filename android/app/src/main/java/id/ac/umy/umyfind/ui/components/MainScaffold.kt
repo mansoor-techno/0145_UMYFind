@@ -8,7 +8,9 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -35,6 +37,7 @@ fun MainScaffold(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val leaveGuard = remember { LeaveGuard() }
 
     Scaffold(
         // Each tab screen draws its own top bar, which handles the status bar inset.
@@ -46,7 +49,9 @@ fun MainScaffold(
                     val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                     NavigationBarItem(
                         selected = selected,
-                        onClick = { navController.navigateToTab(tab.route) },
+                        onClick = {
+                            if (!selected) leaveGuard.run { navController.navigateToTab(tab.route) }
+                        },
                         icon = { Icon(tab.icon, contentDescription = null) },
                         label = { Text(tab.label) },
                     )
@@ -54,12 +59,14 @@ fun MainScaffold(
             }
         },
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = startRoute,
-            modifier = Modifier.padding(padding),
-        ) {
-            builder(navController)
+        CompositionLocalProvider(LocalLeaveGuard provides leaveGuard) {
+            NavHost(
+                navController = navController,
+                startDestination = startRoute,
+                modifier = Modifier.padding(padding),
+            ) {
+                builder(navController)
+            }
         }
     }
 }

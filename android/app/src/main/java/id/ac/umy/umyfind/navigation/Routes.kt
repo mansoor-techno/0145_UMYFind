@@ -35,6 +35,7 @@ object Routes {
 
     // Inner screens shared by the student and admin graphs (no bottom bar)
     const val REPORT_DETAIL = "report/{id}"
+    const val REPORT_NEW = "report/new"
     const val REPORT_EDIT = "report/{id}/edit"
     const val MY_REPORTS = "my-reports"
     const val CATEGORY_FORM = "category/{id}"
