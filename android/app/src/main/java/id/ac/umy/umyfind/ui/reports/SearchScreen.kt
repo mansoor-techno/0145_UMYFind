@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,12 +50,15 @@ import id.ac.umy.umyfind.ui.components.categoryIcon
 
 /**
  * Search and filter reports (REP-10). Used by students (Search tab) and by
- * admins (Reports tab, DSH-3), with a different title.
+ * admins (Reports tab, DSH-3), with a different title. Only admins can filter CLOSED
+ * reports ([showClosed]) and get a button to add a report ([onNewReport]).
  */
 @Composable
 fun SearchScreen(
     title: String,
     onReportClick: (Report) -> Unit,
+    showClosed: Boolean = false,
+    onNewReport: (() -> Unit)? = null,
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory),
 ) {
     val state by viewModel.list.collectAsStateWithLifecycle()
@@ -70,6 +75,15 @@ fun SearchScreen(
                 }) {
                     Icon(Icons.Filled.FilterList, contentDescription = "Filters")
                 }
+            }
+        },
+        floatingActionButton = {
+            if (onNewReport != null) {
+                ExtendedFloatingActionButton(
+                    onClick = onNewReport,
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    text = { Text("Report item") },
+                )
             }
         },
     ) { padding ->
@@ -97,6 +111,7 @@ fun SearchScreen(
         FilterSheet(
             current = filters,
             categories = categories,
+            statuses = ReportStatus.entries.filter { showClosed || it != ReportStatus.CLOSED },
             onApply = {
                 viewModel.applyFilters(it)
                 showFilters = false
@@ -115,6 +130,7 @@ fun SearchScreen(
 private fun FilterSheet(
     current: ReportFilters,
     categories: List<Category>,
+    statuses: List<ReportStatus>,
     onApply: (ReportFilters) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
@@ -144,7 +160,7 @@ private fun FilterSheet(
 
             Text("Status", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (listOf<ReportStatus?>(null) + ReportStatus.entries).forEach { status ->
+                (listOf<ReportStatus?>(null) + statuses).forEach { status ->
                     FilterChip(
                         selected = draft.status == status,
                         onClick = { draft = draft.copy(status = status) },

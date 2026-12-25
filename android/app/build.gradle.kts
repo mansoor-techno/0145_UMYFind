@@ -19,7 +19,7 @@ android {
         // Address of the backend API.
         // 10.0.2.2 is the computer running the emulator.
         // On a real phone, change it to your laptop's Wi-Fi IP (for example http://192.168.1.10:3000/api/)
-        // and add that IP to res/xml/network_security_config.xml.
+        // and add that IP to src/debug/res/xml/network_security_config.xml.
         buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/api/\"")
     }
 

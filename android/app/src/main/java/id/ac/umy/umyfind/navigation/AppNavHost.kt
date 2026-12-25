@@ -30,11 +30,12 @@ fun AppNavHost(sessionStore: SessionStore, navController: NavHostController = re
 
     // When the session disappears (logout, or the refresh token expired - AUTH-7),
     // leave the student/admin screens and go back to Login.
-    val session by sessionStore.session.collectAsStateWithLifecycle(initialValue = null)
-    LaunchedEffect(session) {
-        if (session == null) {
+    // Only values read from storage count: after a theme change the screen is rebuilt,
+    // and "not loaded yet" must not look like a logout.
+    LaunchedEffect(navController) {
+        sessionStore.session.collect { session ->
             val graph = navController.currentBackStackEntry?.destination?.parent?.route
-            if (graph == Routes.STUDENT_GRAPH || graph == Routes.ADMIN_GRAPH) {
+            if (session == null && (graph == Routes.STUDENT_GRAPH || graph == Routes.ADMIN_GRAPH)) {
                 navController.goToLogin()
             }
         }

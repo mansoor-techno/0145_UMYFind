@@ -42,6 +42,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +65,7 @@ import id.ac.umy.umyfind.ui.components.DetailScaffold
 import id.ac.umy.umyfind.ui.components.DropdownField
 import id.ac.umy.umyfind.ui.components.ErrorView
 import id.ac.umy.umyfind.ui.components.LoadingView
+import id.ac.umy.umyfind.ui.components.LocalLeaveGuard
 import id.ac.umy.umyfind.ui.components.PrimaryButton
 import id.ac.umy.umyfind.ui.components.TabScaffold
 import id.ac.umy.umyfind.util.Formatters
@@ -84,6 +86,8 @@ fun ReportFormScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var askLeave by rememberSaveable { mutableStateOf(false) }
+    // The bottom tab the user tapped, opened after the dialog is answered.
+    var openTab by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     LaunchedEffect(state.savedReportId) {
         state.savedReportId?.let {
@@ -99,7 +103,24 @@ fun ReportFormScreen(
     }
 
     // FILE-2: leaving with unsaved input asks to save a draft or discard it.
-    BackHandler(enabled = state.dirty && !state.isSubmitting) { askLeave = true }
+    val mustAsk = state.dirty && !state.isSubmitting
+    BackHandler(enabled = mustAsk) { askLeave = true }
+    val leaveGuard = LocalLeaveGuard.current
+    DisposableEffect(leaveGuard, mustAsk) {
+        if (mustAsk) {
+            leaveGuard.onLeave = { target ->
+                openTab = target
+                askLeave = true
+            }
+        }
+        onDispose { leaveGuard.onLeave = null }
+    }
+    val leave: () -> Unit = {
+        askLeave = false
+        val target = openTab ?: onLeave
+        openTab = null
+        target()
+    }
     val goBack: () -> Unit = { if (state.dirty) askLeave = true else onLeave() }
 
     val title = if (state.isEdit) "Edit report" else "Report an item"
@@ -120,16 +141,17 @@ fun ReportFormScreen(
         LeaveDialog(
             isEdit = state.isEdit,
             onSaveDraft = {
-                askLeave = false
                 viewModel.saveDraft()
-                onLeave()
+                leave()
             },
             onDiscard = {
-                askLeave = false
                 viewModel.discard()
-                onLeave()
+                leave()
             },
-            onDismiss = { askLeave = false },
+            onDismiss = {
+                askLeave = false
+                openTab = null
+            },
         )
     }
 }
