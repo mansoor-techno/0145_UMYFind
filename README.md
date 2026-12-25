@@ -10,9 +10,19 @@ UMYFind helps students of Universitas Muhammadiyah Yogyakarta report lost and fo
 | Course | Mobile App Development 2026 |
 | Lecturer | HARIS, S.T., M.Eng. |
 | Theme | Lingkungan & Sosial |
-| Requirements | [Software Requirement Specification (PDF)](docs/UMYFind_SRS.pdf) |
+| Requirements | [Software Requirement Specification v1.1 (PDF)](docs/UMYFind_SRS.pdf) |
 | Mobile repository | This repository (Android app) |
-| API repository | [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind) (Node.js + Express + MySQL backend) |
+| API repository | [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind) (Node.js + Express + PostgreSQL backend) |
+
+## Screenshots
+
+| Login | Home feed | Report detail |
+| --- | --- | --- |
+| <img src="docs/screenshots/login.jpg" width="230" alt="Login"> | <img src="docs/screenshots/home.jpg" width="230" alt="Home feed"> | <img src="docs/screenshots/report-detail.jpg" width="230" alt="Report detail"> |
+| Report form with dynamic fields | My claims | Saved items (local file) |
+| <img src="docs/screenshots/report-form.jpg" width="230" alt="Report form with dynamic fields"> | <img src="docs/screenshots/my-claims.jpg" width="230" alt="My claims"> | <img src="docs/screenshots/saved-items.jpg" width="230" alt="Saved items (local file)"> |
+| Admin dashboard | Admin: review claims | Admin: reports, dark theme |
+| <img src="docs/screenshots/admin-dashboard.jpg" width="230" alt="Admin dashboard"> | <img src="docs/screenshots/admin-claims.jpg" width="230" alt="Admin: review claims"> | <img src="docs/screenshots/admin-reports-dark.jpg" width="230" alt="Admin: reports, dark theme"> |
 
 ## Tech stack
 
@@ -24,7 +34,7 @@ UMYFind helps students of Universitas Muhammadiyah Yogyakarta report lost and fo
 | Local storage | Preferences DataStore (tokens), JSON files (saved items, drafts) – no Room |
 | Backend ([API repository](https://github.com/mansoor-techno/0145_API_UMYFind)) | Node.js 20, Express, REST API with JSON |
 | Auth | JWT access token (15 min) + rotating refresh token (7 days), bcrypt |
-| Database | MySQL 8.0 |
+| Database | PostgreSQL in the cloud (Neon) |
 | Images | Coil (Android), multer (backend uploads) |
 
 ## Feature status
@@ -78,6 +88,8 @@ The timeline of UMYFind, written from the real git commit history. Since week 2,
 - **Separate API repository** – `feature/move-backend-to-api-repo` (`6307403`, `3fbd2fd`, `0cd6710`): as the lecturer asked, the backend moved with its commit history to [0145_API_UMYFind](https://github.com/mansoor-techno/0145_API_UMYFind); this repository now holds the Android app. The claims, users, dashboard and status endpoints of this week are in that repository.
 - **Claim requests (SRS 3.4)** – `feature/claims-screens` (`a495d34`, `2009fef`, `72cef5f`, `1fa37f5`, `c2eddc7`, `954c1d6`): API models and repositories, shared paged list, "This is mine" claim form with optional proof photo (CLM-1 to CLM-3, CLM-5), claim detail with cancel, pickup instructions and admin approve / reject with note (CLM-4, CLM-6, CLM-8, CLM-11), My Claims and admin Claims lists with search and status filter (CLM-7).
 - **Users, profile and dashboard (SRS 3.6, 3.9)** – `feature/users-dashboard-screens` (`ba998a9`, `145df6a`, `91560c7`, `a2810e7`, `f53ad9a`, `73317a7`, `eda5fa0`, `4facaea`): edit profile and change password (USR-6), admin student list, add, edit, deactivate and delete (USR-1 to USR-5), admin dashboard with six counters, pending claims shortcut and newest reports (DSH-1, DSH-2), report status changes with allowed transitions and last-updated time (DSH-4, DSH-5), two fixes found while testing on the emulator.
+- **Final check against the SRS** – `feature/srs-alignment` (`84bebc1`, `4b397bf`, `48ae044`, `fe67375`, `db376a5`): plain HTTP only in the debug build and portrait screens (SRS 4.4, 2.4), draft offered when another tab is opened (FILE-2), admins can add reports (REP-1), Closed filter only for admins (DSH-4), a false logout after a theme change fixed.
+- **SRS v1.1**: database changed from MySQL to PostgreSQL on Neon, two repositories, issues list closed. The backend change is in the API repository.
 
 ## Project structure
 
@@ -90,14 +102,14 @@ android/                 Android Studio project (Kotlin + Jetpack Compose)
     navigation/          Routes and the NavHost
     ui/                  Screens and ViewModels, one package per feature, ViewModel factory
     util/                Form validators
-docs/                    SRS document
+docs/                    SRS document and screenshots
 ```
 
 ## How to run
 
-### 1. Database (MySQL 8)
+### 1. Database (PostgreSQL on Neon)
 
-Start MySQL (for example from XAMPP or MySQL Workbench).
+Create a project on [Neon](https://neon.tech) and copy its connection string. The tables and data are created in step 2.
 
 ### 2. Backend
 
@@ -108,8 +120,10 @@ git clone https://github.com/mansoor-techno/0145_API_UMYFind.git
 cd 0145_API_UMYFind
 npm install
 cp .env.example .env      # on Windows: copy .env.example .env
-npm run db:init
-npm run db:seed
+# open .env and set DATABASE_URL (from Neon) and a long JWT_SECRET
+npm run db:init           # tables
+npm run db:seed           # admin account and categories
+npm run db:demo           # optional: demo students, reports and claims
 npm start                 # API on http://localhost:3000
 ```
 
@@ -120,7 +134,8 @@ Check it works: open http://localhost:3000/api/health in a browser.
 1. Open the `android` folder in Android Studio and wait for Gradle sync.
 2. Start an emulator and press Run.
 3. The app calls the API at `http://10.0.2.2:3000/api/`, which is your computer as seen from the emulator.
-   On a real phone, change `BASE_URL` in `android/app/build.gradle.kts` to your laptop's Wi-Fi IP and add that IP to `app/src/main/res/xml/network_security_config.xml`.
+   On a real phone, change `BASE_URL` in `android/app/build.gradle.kts` to your laptop's Wi-Fi IP and add that IP to `app/src/debug/res/xml/network_security_config.xml`.
+   Plain HTTP is allowed only in the debug build (SRS 4.4).
 
 ### Local files the app keeps on the phone
 
@@ -135,7 +150,10 @@ Check it works: open http://localhost:3000/api/health in a browser.
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | admin@umyfind.ac.id | Admin12345 |
-| Student | Register a new account in the app | |
+| Student | aisyah@umyfind.test | Student12345 |
+| Student | dewi@umyfind.test | Student12345 |
+
+The students exist after `npm run db:demo`. You can also register a new account in the app.
 
 ## REST API used by the app
 
